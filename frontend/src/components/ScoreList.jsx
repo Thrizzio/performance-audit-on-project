@@ -6,10 +6,15 @@ const ScoreList = ({ scores, onDelete }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Performance flaw: No useMemo
-  const filteredScores = scores.filter(s => 
-    s.game.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.player.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredScores = useMemo(() => {
+  const term = searchTerm.toLowerCase();
+
+  return scores.filter(
+    s =>
+      s.game.toLowerCase().includes(term) ||
+      s.player.toLowerCase().includes(term)
   );
+}, [scores, searchTerm]);
 
   return (
     <div className="list-wrapper">

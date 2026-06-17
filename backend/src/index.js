@@ -7,6 +7,7 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 
 app.use(cors());
+app.use(compression()); // Enable compression for responses
 app.use(express.json());
 
 app.use('/api/scores', scoreRoutes);

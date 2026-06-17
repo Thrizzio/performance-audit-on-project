@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 // Issue B3: Compression missing
+const compression = require('compression');
 const scoreRoutes = require('./routes/scores');
 
 const app = express();

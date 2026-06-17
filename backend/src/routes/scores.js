@@ -7,16 +7,42 @@ const prisma = new PrismaClient();
 // Issue B2: Over-fetching (includes strategyNote)
 router.get('/', async (req, res) => {
   try {
-    // Fetches ALL scores and ALL fields (including heavy strategyNote)
-    const scores = await prisma.score.findMany({
-      orderBy: { date: 'desc' }
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = (page - 1) * limit;
+
+    const [scores, total] = await Promise.all([
+  prisma.score.findMany({
+    skip,
+    take: limit,
+    select: {
+      id: true,
+      game: true,
+      player: true,
+      score: true,
+      date: true
+    },
+    orderBy: { date: 'desc' }
+  }),
+  prisma.score.count()
+]);
+
+    res.json({
+      data: scores,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page < Math.ceil(total / limit),
+        hasPrevPage: page > 1
+      }
     });
-    
-    res.json(scores);
   } catch (error) {
     console.error('Error fetching scores:', error);
     res.status(500).json({ error: 'Failed to fetch scores' });
   }
 });
+
 
 module.exports = router;
